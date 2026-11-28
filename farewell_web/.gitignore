@@ -1,0 +1,6 @@
+# Chứa lời nhắn và mã link riêng của từng người, không đưa lên git
+people.json
+links.txt
+
+# File sinh ra khi build
+farewell.html

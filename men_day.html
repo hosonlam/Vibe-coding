@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chúc mừng Ngày Quốc tế Nam giới 19/11</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['"Be Vietnam Pro"','sans-serif'],serif:['"Playfair Display"','serif']},
+colors:{royal:{50:'#eff6ff',100:'#dbeafe',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a'}},
+animation:{wiggle:'wiggle 2.5s ease-in-out infinite',float:'float 4s ease-in-out infinite',glow:'glow 2s ease-in-out infinite'},
+keyframes:{wiggle:{'0%,100%':{transform:'rotate(-3deg)'},'50%':{transform:'rotate(3deg) scale(1.03)'}},float:{'50%':{transform:'translateY(-8px)'}},glow:{'50%':{transform:'scale(1.04)'}}}}}}
+</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{background:radial-gradient(circle at 10% 20%,#eff6ff 0%,#ecfdf5 50%,#f8fafc 100%);min-height:100vh;overflow-x:hidden;color:#1e293b}
+.glass{background:rgba(255,255,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 40px -15px rgba(30,64,175,.1)}
+.pill{background:rgba(255,255,255,.85);border:1px solid rgba(37,99,235,.15)}
+.gift{position:relative;width:150px;height:150px;margin:0 auto}
+.gift .body{position:absolute;left:10px;right:10px;bottom:0;height:100px;background:#2563eb;border-radius:6px 6px 12px 12px;box-shadow:inset -14px 0 0 #1e40af}
+.gift .body::after,.gift .lid::after{content:"";position:absolute;left:50%;width:24px;margin-left:-12px;top:0;bottom:0;background:#fbbf24}
+.gift .lid{position:absolute;left:0;right:0;top:28px;height:34px;background:#3b82f6;border-radius:8px;box-shadow:inset -14px 0 0 #1e40af;transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .5s}
+.gift .lid::before{content:"";position:absolute;left:50%;top:-22px;margin-left:-24px;width:48px;height:26px;border:7px solid #fbbf24;border-bottom:0;border-radius:26px 26px 0 0}
+.gift-opened .lid{transform:translateY(-75px) rotate(-18deg);opacity:0}
+#wheelCanvas{transition:transform 4.5s cubic-bezier(.15,.85,.25,1)}
+.polaroid{box-shadow:0 15px 35px -5px rgba(15,23,42,.12)}
+.fade{animation:fade .5s ease-out}@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="font-sans antialiased">
+
+<header class="sticky top-0 z-40 px-4 py-3 md:px-8">
+ <div class="max-w-6xl mx-auto glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-2.5">
+   <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal-800 to-royal-600 flex items-center justify-center"><i data-lucide="crown" class="w-5 h-5 text-amber-300"></i></div>
+   <div><span class="text-xs font-bold text-emerald-600 block leading-none">19 Tháng 11</span><span class="text-sm md:text-base font-bold text-slate-900">International Men's Day</span></div>
+  </div>
+  <div class="flex items-center gap-2">
+   <button id="musicBtn" onclick="toggleMusic()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-royal-50 text-slate-700 flex items-center gap-1.5 text-xs font-semibold"><span id="musicIcon"><i data-lucide="music" class="w-4 h-4"></i></span><span class="hidden sm:inline" id="musicText">Bật nhạc</span></button>
+   <a href="https://www.youtube.com/watch?v=VzI4OvNNQ24" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center gap-1.5 text-xs font-semibold border border-rose-200"><span class="text-sm leading-none">🎧</span><span>Nghe bài hát</span></a>
+   <button onclick="fireConfetti()" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center gap-1.5 text-xs font-semibold border border-emerald-200"><i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden sm:inline">Bắn pháo hoa</span></button>
+   <button onclick="toggleEditMode()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-royal-800 to-royal-600 text-white text-xs md:text-sm font-semibold flex items-center gap-1.5"><span id="modeIcon"><i data-lucide="eye" class="w-4 h-4"></i></span><span id="modeText">Xem thiệp hoàn chỉnh</span></button>
+  </div>
+ </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 pt-4 pb-16 md:px-8 space-y-8">
+
+ <section class="text-center max-w-3xl mx-auto space-y-4">
+  <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full pill text-royal-800 text-xs md:text-sm font-semibold animate-float"><i data-lucide="award" class="w-4 h-4 text-emerald-500"></i><span>Tôn vinh phái mạnh • Bản lĩnh & chân thành</span></div>
+  <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">Chúc mừng ngày <br class="sm:hidden">
+   <span class="bg-gradient-to-r from-royal-800 via-royal-600 to-emerald-500 bg-clip-text text-transparent">Quốc tế Nam giới 19/11</span></h1>
+  <p class="text-slate-600 text-sm md:text-base max-w-2xl mx-auto">Gửi đến <strong id="heroName" class="text-royal-800">Anh Yêu / Chồng Yêu</strong> những lời chúc tuyệt vời nhất. Cảm ơn vì đã luôn là điểm tựa vững chắc và ấm áp!</p>
+ </section>
+
+ <!-- EDITOR -->
+ <section id="editorPanel" class="glass rounded-3xl p-5 md:p-7 border-2 border-royal-100">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
+   <div><h2 class="text-base md:text-lg font-bold text-slate-900">Tùy chỉnh nhanh tấm thiệp</h2><p class="text-xs text-slate-500">Chọn đối tượng hoặc nhập tên để đổi lời chúc phù hợp</p></div>
+   <span class="text-xs font-medium px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 self-start">Đang ở chế độ chỉnh sửa</span>
+  </div>
+  <label class="block text-xs font-bold text-slate-500 mb-2">1. Chọn đối tượng nhận lời chúc</label>
+  <div class="flex flex-wrap gap-2 mb-5" id="presets"></div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+   <div><label for="recipientInput" class="block text-xs font-bold text-slate-700 mb-1.5">2. Tên người nhận</label>
+    <input id="recipientInput" value="Ăm chã ú" oninput="updateNames()" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-royal-600 focus:ring-2 focus:ring-royal-600/20 outline-none text-sm font-medium"></div>
+   <div><label for="senderInput" class="block text-xs font-bold text-slate-700 mb-1.5">3. Tên người gửi</label>
+    <input id="senderInput" value="Bà chã hơm" oninput="updateNames()" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-royal-600 focus:ring-2 focus:ring-royal-600/20 outline-none text-sm font-medium"></div>
+  </div>
+  <div class="hidden mt-4 pt-4 border-t border-slate-200 space-y-3">
+   <label class="block text-xs font-bold text-slate-700">4. Chọn nhạc nền YouTube hoặc dán link bài hát</label>
+   <div class="flex flex-wrap gap-2">
+    <button onclick="ytPreset('VzI4OvNNQ24','Giải Cứu Thế Giới (Version 2)')" class="px-3 py-1.5 rounded-lg bg-royal-50 hover:bg-royal-100 text-royal-800 text-xs font-semibold border border-royal-200">🌏 Giải Cứu Thế Giới (Version 2)</button>
+    <button onclick="ytPreset('450p7goxZqg','All of Me')" class="px-3 py-1.5 rounded-lg bg-royal-50 hover:bg-royal-100 text-royal-800 text-xs font-semibold border border-royal-200">💖 All of Me</button>
+    <button onclick="ytPreset('rtOvBOTyX00','A Thousand Years')" class="px-3 py-1.5 rounded-lg bg-royal-50 hover:bg-royal-100 text-royal-800 text-xs font-semibold border border-royal-200">✨ A Thousand Years</button>
+    <button onclick="ytPreset('lp-EO5I60KA','Thinking Out Loud')" class="px-3 py-1.5 rounded-lg bg-royal-50 hover:bg-royal-100 text-royal-800 text-xs font-semibold border border-royal-200">🎸 Thinking Out Loud</button>
+    <button onclick="ytPreset('2Vv-BfVoq4g','Perfect')" class="px-3 py-1.5 rounded-lg bg-royal-50 hover:bg-royal-100 text-royal-800 text-xs font-semibold border border-royal-200">🌹 Perfect</button>
+   </div>
+   <div class="flex gap-2">
+    <input id="ytUrl" value="https://www.youtube.com/watch?v=VzI4OvNNQ24" placeholder="Dán link YouTube" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-royal-600 outline-none text-sm font-medium">
+    <button onclick="openYt()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shrink-0"><i data-lucide="play" class="w-3.5 h-3.5"></i>Phát nhạc</button>
+   </div>
+  </div>
+  <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+   <div class="md:col-span-7"><label for="photoUrlInput" class="block text-xs font-bold text-slate-700 mb-1.5">5. Dán link ảnh kỷ niệm (tùy chọn)</label>
+    <input id="photoUrlInput" oninput="applyPhotoUrl(this.value)" placeholder="https://... (link ảnh trực tiếp)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-royal-600 outline-none text-sm font-medium"></div>
+   <div class="md:col-span-5"><button onclick="copyShareLink()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="share-2" class="w-4 h-4"></i>Copy link gửi ngay</button></div>
+  </div>
+  <p class="mt-3 text-[11px] text-slate-500">Link gửi kết thúc bằng <code>#xem</code> sẽ mở thẳng thiệp từ "Bà chã hơm" gửi "Ăm chã ú". Lời chúc, ảnh và nhạc bạn chỉnh trên máy chỉ hiển thị trên máy bạn, nên nếu muốn gửi đúng bản đã chỉnh, hãy chụp màn hình hoặc bấm "Sao chép lời chúc".</p>
+ </section>
+
+ <!-- GIFT + WHEEL -->
+ <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 glass rounded-3xl p-6 md:p-8 relative overflow-hidden flex flex-col">
+   <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-royal-800 via-royal-500 to-emerald-400"></div>
+   <div class="gift-box-wrap flex-1 flex flex-col justify-center">
+    <div id="giftClosed" class="text-center space-y-5 my-auto">
+     <div id="giftWrap" class="gift animate-wiggle"><div class="body"></div><div class="lid"></div></div>
+     <div><h3 class="text-xl font-bold text-slate-900">Có một món quà dành cho <span class="name-r text-royal-700">Anh Yêu / Chồng Yêu</span></h3>
+      <p class="text-sm text-slate-500 mt-1">Bấm vào nút bên dưới để mở hộp quà nhé!</p></div>
+     <button onclick="openGift()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-royal-800 to-royal-600 text-white font-bold shadow-lg shadow-royal-600/25 inline-flex items-center gap-2 animate-glow"><i data-lucide="gift" class="w-5 h-5 text-emerald-300"></i>Mở hộp quà ngay</button>
+    </div>
+    <div id="giftOpen" class="hidden space-y-5 my-auto fade">
+     <div class="bg-gradient-to-br from-royal-50 via-white to-emerald-50 rounded-2xl p-5 md:p-7 border border-royal-100 relative">
+      <p class="text-sm font-bold text-royal-800 mb-3">Gửi <span class="name-r underline decoration-emerald-400 decoration-2 underline-offset-4">Anh Yêu / Chồng Yêu</span> thân mến,</p>
+      <div id="wish" contenteditable="true" class="text-slate-700 text-base md:text-lg leading-relaxed font-medium outline-none focus:bg-white/80 focus:ring-2 focus:ring-royal-400 rounded-lg p-1.5 -m-1.5 min-h-[110px] transition-opacity"></div>
+      <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between flex-wrap gap-2">
+       <span class="text-xs text-slate-400 italic" id="editHint">💡 Bấm trực tiếp vào chữ để sửa lời chúc</span>
+       <div class="text-right ml-auto"><span class="text-xs text-slate-500 block">Thân thương,</span><span class="name-s text-sm md:text-base font-bold text-emerald-600">Người thương của anh</span></div>
+      </div>
+     </div>
+     <div class="flex flex-wrap items-center justify-between gap-3">
+      <button onclick="shuffleWish()" class="px-4 py-2.5 rounded-xl bg-royal-50 hover:bg-royal-100 text-royal-800 font-semibold text-sm flex items-center gap-2 border border-royal-200"><i data-lucide="shuffle" class="w-4 h-4"></i>Đổi lời chúc khác</button>
+      <div class="flex items-center gap-2 ml-auto">
+       <button onclick="copyWish()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center gap-2"><i data-lucide="copy" class="w-4 h-4"></i>Sao chép lời chúc</button>
+       <button onclick="resetGift()" title="Đóng hộp quà" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="lg:col-span-5 glass rounded-3xl p-6 md:p-7 flex flex-col items-center text-center relative overflow-hidden">
+   <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-royal-700"></div>
+   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2"><i data-lucide="ticket" class="w-3.5 h-3.5"></i>Đặc quyền phái mạnh</span>
+   <h3 class="text-lg md:text-xl font-bold text-slate-900">Vòng quay voucher 19/11</h3>
+   <p class="text-xs text-slate-500 mb-3">Quay để nhận ngay đặc quyền hôm nay!</p>
+   <div class="relative w-64 h-64 sm:w-72 sm:h-72 my-2 flex items-center justify-center">
+    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md"><svg width="32" height="34" viewBox="0 0 32 34" fill="none"><path d="M16 34L2 6C.8 3.6 2.5 1 5.2 1H26.8C29.5 1 31.2 3.6 30 6L16 34Z" fill="#f59e0b" stroke="#fff" stroke-width="2.5"/></svg></div>
+    <div class="w-full h-full rounded-full p-2 bg-gradient-to-tr from-royal-800 via-royal-500 to-emerald-400 shadow-xl"><div class="w-full h-full rounded-full bg-white overflow-hidden"><canvas id="wheelCanvas" width="320" height="320" class="w-full h-full block"></canvas></div></div>
+    <button id="spinBtn" onclick="spinWheel()" class="absolute z-10 w-16 h-16 rounded-full bg-gradient-to-br from-royal-900 to-royal-700 text-white font-extrabold text-xs border-4 border-white shadow-lg flex items-center justify-center">QUAY</button>
+   </div>
+   <button id="spinTrigger" onclick="spinWheel()" class="mt-3 w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="disc" class="w-4 h-4"></i>Nhận đặc quyền ngay</button>
+  </div>
+ </div>
+
+ <!-- POLAROID + PILLARS -->
+ <section class="glass rounded-3xl p-6 md:p-8">
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+   <div class="md:col-span-5 flex justify-center">
+    <div class="bg-white p-3.5 pb-5 rounded-2xl polaroid border border-slate-100 max-w-xs w-full -rotate-1 hover:rotate-0 transition-transform">
+     <div class="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-gradient-to-br from-royal-100 via-slate-100 to-emerald-100">
+      <img id="memoryPhoto" src="" alt="Kỷ niệm 19/11" class="hidden w-full h-full object-cover">
+      <div id="photoPlaceholder" class="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+       <div class="w-14 h-14 rounded-2xl bg-white/90 text-royal-600 flex items-center justify-center mb-2.5"><i data-lucide="camera" class="w-7 h-7"></i></div>
+       <p class="text-xs font-bold text-slate-700">Góc lưu giữ khoảnh khắc</p><p class="text-[11px] text-slate-500 mt-0.5">Tải lên một bức ảnh kỷ niệm đẹp nhất</p>
+      </div>
+     </div>
+     <input type="file" id="photoUpload" accept="image/*" onchange="handleUpload(event)" class="hidden">
+     <input id="captionInput" value="Khoảnh khắc tuyệt vời 19/11 ✨" class="mt-3.5 w-full text-center font-serif italic text-slate-700 text-sm bg-transparent border-b border-transparent focus:border-royal-300 outline-none py-0.5">
+     <div id="photoActions" class="mt-2 flex items-center justify-center gap-3">
+      <label for="photoUpload" class="text-[11px] font-semibold text-royal-600 cursor-pointer flex items-center gap-1"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i>Tải ảnh từ máy</label>
+      <span class="text-slate-300 text-xs">|</span>
+      <button onclick="focusPhotoUrl()" class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1"><i data-lucide="link" class="w-3.5 h-3.5"></i>Dán link ảnh</button>
+     </div>
+    </div>
+   </div>
+   <div class="md:col-span-7 space-y-5">
+    <div><span class="text-xs font-bold text-emerald-600">Dấu ấn phái mạnh</span>
+     <h3 class="text-2xl font-bold text-slate-900 mt-1">3 điều tuyệt vời nhất ở <span class="name-r text-royal-700">Anh Yêu / Chồng Yêu</span></h3>
+     <p class="text-sm text-slate-600 mt-1.5">Ngày Quốc tế Nam giới là lời cảm ơn chân thành dành cho những nỗ lực thầm lặng mỗi ngày.</p></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+     <div class="p-4 rounded-2xl bg-white/90 border border-royal-100 space-y-2"><div class="w-9 h-9 rounded-xl bg-royal-50 text-royal-700 flex items-center justify-center"><span class="text-xl leading-none">🛡️</span></div><h4 class="font-bold text-sm">Bản lĩnh & tin cậy</h4><p class="text-xs text-slate-500">Luôn vững vàng trước thử thách và là chỗ dựa ấm áp cho mọi người.</p></div>
+     <div class="p-4 rounded-2xl bg-white/90 border border-emerald-100 space-y-2"><div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><span class="text-xl leading-none">🤝</span></div><h4 class="font-bold text-sm">Chân thành & ấm áp</h4><p class="text-xs text-slate-500">Quan tâm từ những điều nhỏ bé nhất bằng cả trái tim.</p></div>
+     <div class="p-4 rounded-2xl bg-white/90 border border-amber-100 space-y-2"><div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><span class="text-xl leading-none">🔥</span></div><h4 class="font-bold text-sm">Nhiệt huyết & đam mê</h4><p class="text-xs text-slate-500">Không ngừng tiến bước để chinh phục những mục tiêu lớn lao.</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="text-center pb-8 px-4 text-xs text-slate-500">Thiết kế mừng <strong>Ngày Quốc tế Nam giới 19/11</strong> • Chúc phái mạnh luôn rạng rỡ & thành công!</footer>
+
+<!-- YouTube player -->
+<div id="ytWidget" class="fixed bottom-4 left-4 z-40 hidden w-72 sm:w-80 bg-slate-900/95 text-white rounded-2xl shadow-2xl border border-slate-700 overflow-hidden">
+ <div class="px-3.5 py-2 bg-slate-800 flex items-center justify-between gap-2">
+  <span id="ytTitle" class="text-xs font-bold truncate">Giải Cứu Thế Giới (Version 2)</span>
+  <div class="flex gap-1 shrink-0"><button onclick="toggleYtCollapse()" class="p-1 rounded-lg hover:bg-slate-700"><span id="ytCollapseIcon"><i data-lucide="chevron-down" class="w-4 h-4"></i></span></button>
+  <button onclick="closeYt()" class="p-1 rounded-lg hover:bg-rose-600"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+ </div>
+ <div id="ytBox" class="aspect-video w-full bg-black"><iframe id="ytIframe" class="w-full h-full" src="" title="YouTube" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+</div>
+
+<!-- Voucher modal -->
+<div id="voucherModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+ <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl relative fade">
+  <button onclick="closeVoucher()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mb-4"><i data-lucide="trophy" class="w-8 h-8 text-amber-200"></i></div>
+  <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">Chúc mừng bạn đã trúng</span>
+  <h3 id="wonTitle" class="text-2xl font-extrabold text-royal-800 my-2"></h3>
+  <p class="text-sm text-slate-600 mb-5">Đặc quyền dành riêng cho <strong class="name-r text-slate-900"></strong> nhân ngày 19/11. Có hiệu lực ngay lập tức!</p>
+  <div class="p-3.5 rounded-2xl bg-gradient-to-r from-royal-50 to-emerald-50 border border-dashed border-royal-300 mb-6 text-royal-800 font-bold text-sm">Chụp màn hình để đổi quà với <span class="name-s underline"></span>!</div>
+  <button onclick="closeVoucher()" class="w-full py-3 rounded-xl bg-royal-800 hover:bg-royal-700 text-white font-bold text-sm">Tuyệt vời, nhận quà ngay!</button>
+ </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+ <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium max-w-xs" id="toastMsg"></div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function icons(){try{lucide.createIcons()}catch(e){}}
+function setIcon(id,name){$(id).innerHTML='<i data-lucide="'+name+'" class="w-4 h-4"></i>';icons()}
+
+var P={
+ romantic:{label:"💙 Anh yêu / Chồng yêu",to:"Ăm chã ú",from:"Bà chã hơm",w:[
+  "Nhân ngày Quốc tế Nam giới 19/11, chúc anh luôn mạnh khỏe, giữ vững phong độ đỉnh cao và luôn mỉm cười thật tươi. Cảm ơn anh vì đã luôn là bờ vai vững chắc, bao dung và mang lại thật nhiều bình yên, hạnh phúc cho em. Chúc mọi dự định của anh đều rực rỡ thành công!",
+  "Chúc mừng ngày 19/11 người đàn ông tuyệt vời nhất của em! Cảm ơn anh vì những nỗ lực thầm lặng mỗi ngày để vun vén cho hai đứa. Mong anh luôn bình an, công việc hanh thông và mãi yêu chiều em như thế này nhé!",
+  "Thế giới ngoài kia có nhiều bộn bề, nhưng về nhà lúc nào cũng có em ủng hộ anh hết mình. Chúc mừng ngày Quốc tế Nam giới 19/11, chúc anh luôn vui vẻ, bảnh bao và đạt được mọi ước mơ lớn!"]},
+ colleagues:{label:"🍻 Hội anh em đồng nghiệp",to:"Hội Anh Em Đồng Nghiệp",from:"Hội Chị Em Công Ty",w:[
+  "Chúc mừng ngày Quốc tế Nam giới 19/11! Chúc toàn thể anh em đồng nghiệp luôn giữ vững phong độ, deadline nhẹ nhàng, KPI vượt đỉnh, lương thưởng rủng rỉnh và luôn là những nam thần rạng rỡ nhất công ty!",
+  "Happy International Men's Day 19/11! Cảm ơn các anh em đồng nghiệp đã luôn nhiệt tình hỗ trợ, gánh team hết mình trong mọi dự án. Chúc anh em luôn bản lĩnh, thành công và sớm đạt được mọi mục tiêu cá nhân!",
+  "Chúc các quý ông lịch lãm của công ty một ngày 19/11 thật nhiều niềm vui và bất ngờ. Chúc anh em luôn đẹp trai, phong độ, công việc thuận buồm xuôi gió và ví lúc nào cũng dày!"]},
+ dad:{label:"🏡 Bố kính yêu",to:"Bố Kính Yêu",from:"Con của Bố",w:[
+  "Nhân ngày Quốc tế Nam giới 19/11, con kính chúc Bố luôn mạnh khỏe, bình an và sống vui vẻ mỗi ngày bên gia đình. Cảm ơn Bố vì cả đời đã hy sinh thầm lặng, là ngọn hải đăng vững chãi nhất dẫn lối cho con trưởng thành!",
+  "Chúc mừng ngày 19/11 người đàn ông vĩ đại nhất cuộc đời con! Con mong Bố lúc nào cũng giữ gìn sức khỏe, bớt lo toan và luôn nở nụ cười rạng rỡ. Gia đình mình luôn tự hào và yêu thương Bố rất nhiều!",
+  "Gửi Bố kính yêu nhân ngày 19/11: Chúc Bố thật nhiều sức khỏe, tâm hồn luôn thư thái, an nhiên. Cảm ơn Bố đã luôn dạy con cách sống bản lĩnh, tử tế và yêu thương!"]},
+ boss:{label:"🚀 Sếp tuyệt vời",to:"Sếp Tuyệt Vời",from:"Tập thể Team",w:[
+  "Nhân ngày Quốc tế Nam giới 19/11, kính chúc Sếp luôn dồi dào sức khỏe, giữ vững bản lĩnh tiên phong để tiếp tục chèo lái con thuyền của team ngày càng vươn xa và gặt hái nhiều thành công rực rỡ!",
+  "Chúc mừng ngày 19/11 vị thuyền trưởng tuyệt vời của chúng em! Cảm ơn Sếp đã luôn truyền lửa, định hướng và tạo điều kiện tốt nhất cho anh chị em phát triển. Chúc Sếp luôn phong độ và vạn sự hanh thông!",
+  "Happy Men's Day 19/11! Kính chúc Sếp một ngày lễ thật nhiều niềm vui, luôn tràn đầy năng lượng sáng tạo và đạt được mọi cột mốc lớn trong năm nay!"]}
+};
+var preset="romantic",wi=0,editMode=true,ytCollapsed=false,musicOn=false;
+
+function buildPresets(){
+ $("presets").innerHTML=Object.keys(P).map(function(k){
+  var on=k===preset;
+  return '<button onclick="selectPreset(\''+k+'\')" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold '+(on?'bg-royal-700 text-white':'bg-white hover:bg-royal-50 text-slate-700 border border-slate-200')+'">'+P[k].label+'</button>'}).join("");
+}
+function selectPreset(k){
+ preset=k;wi=0;$("recipientInput").value=P[k].to;$("senderInput").value=P[k].from;
+ $("wish").innerText=P[k].w[0];buildPresets();updateNames();toast("Đã cập nhật mẫu lời chúc phù hợp!");
+}
+function updateNames(){
+ var r=$("recipientInput").value.trim()||"Người Đàn Ông Tuyệt Vời",s=$("senderInput").value.trim()||"Người gửi bí mật";
+ $("heroName").innerText=r;
+ document.querySelectorAll(".name-r").forEach(function(e){e.innerText=r});
+ document.querySelectorAll(".name-s").forEach(function(e){e.innerText=s});
+}
+function toggleEditMode(){
+ editMode=!editMode;
+ $("editorPanel").classList.toggle("hidden",!editMode);
+ $("wish").setAttribute("contenteditable",editMode);
+ $("editHint").classList.toggle("hidden",!editMode);
+ $("photoActions").classList.toggle("hidden",!editMode);
+ $("captionInput").readOnly=!editMode;
+ $("modeText").innerText=editMode?"Xem thiệp hoàn chỉnh":"Quay lại chỉnh sửa";
+ setIcon("modeIcon",editMode?"eye":"sparkles");
+ toast(editMode?"Đã bật chế độ chỉnh sửa":"Đang ở chế độ xem thiệp!");
+}
+
+/* Gift */
+function openGift(){
+ $("giftWrap").classList.remove("animate-wiggle");$("giftWrap").classList.add("gift-opened");
+ fanfare();fireConfetti();
+ setTimeout(function(){$("giftClosed").classList.add("hidden");$("giftOpen").classList.remove("hidden")},450);
+}
+function resetGift(){
+ $("giftWrap").classList.remove("gift-opened");$("giftWrap").classList.add("animate-wiggle");
+ $("giftOpen").classList.add("hidden");$("giftClosed").classList.remove("hidden");
+}
+function shuffleWish(){
+ var l=P[preset].w;wi=(wi+1)%l.length;var e=$("wish");e.style.opacity=0;
+ setTimeout(function(){e.innerText=l[wi];e.style.opacity=1},180);chime("E5");
+}
+function copyText(t,msg){
+ var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px";document.body.appendChild(a);a.select();
+ try{document.execCommand("copy");toast(msg)}catch(e){toast("Không sao chép được, hãy bôi đen chữ và copy nhé!")}
+ document.body.removeChild(a);
+}
+function copyWish(){
+ var r=$("recipientInput").value.trim()||"Bạn",s=$("senderInput").value.trim()||"Người thương";
+ copyText("🎉 Chúc mừng Ngày Quốc tế Nam giới 19/11!\nGửi "+r+",\n\n\""+$("wish").innerText.trim()+"\"\n\nThân thương,\n"+s+" 💙","Đã sao chép trọn bộ lời chúc 19/11!");
+}
+function copyShareLink(){
+ var r=$("recipientInput").value.trim();
+ var base=location.href.split("#")[0];
+ copyText(base+"#xem","Đã sao chép link! Gửi ngay cho người ấy nhé 💙");
+}
+function loadFromHash(){
+ try{var h=decodeURIComponent((location.hash||"").slice(1)).trim();
+  if(h&&h.length<30){if(h!=="xem")$("recipientInput").value=h;updateNames();
+   if(editMode)toggleEditMode();return true}}catch(e){}
+ return false;
+}
+
+/* Wheel */
+var prizes=[["1 Chuyến đi chơi xa","#1e40af","#fff"],["Miễn rửa bát 1 tuần","#10b981","#fff"],["1 Bữa tối lãng mạn","#2563eb","#fff"],["Voucher mua đồ mới","#059669","#fff"],["Vé xem phim VIP đôi","#1d4ed8","#fff"],["1 Buổi massage","#34d399","#0f172a"],["1 Món quà bí mật","#3b82f6","#fff"],["Ngủ nướng cuối tuần","#047857","#fff"]];
+var rot=0,spinning=false;
+function drawWheel(){
+ var c=$("wheelCanvas"),x=c.getContext("2d"),cx=c.width/2,r=cx,sl=2*Math.PI/prizes.length;
+ prizes.forEach(function(p,i){
+  x.beginPath();x.moveTo(cx,cx);x.arc(cx,cx,r,i*sl,(i+1)*sl);x.closePath();x.fillStyle=p[1];x.fill();x.lineWidth=2;x.strokeStyle="#fff";x.stroke();
+  x.save();x.translate(cx,cx);x.rotate(i*sl+sl/2);x.textAlign="right";x.fillStyle=p[2];x.font="bold 11px 'Be Vietnam Pro',sans-serif";x.fillText(p[0],r-14,4);x.restore();
+ });
+}
+function spinWheel(){
+ if(spinning)return;spinning=true;$("spinBtn").disabled=true;$("spinTrigger").disabled=true;$("spinTrigger").classList.add("opacity-70");
+ rot+=(5+Math.floor(Math.random()*4))*360+Math.floor(Math.random()*360);
+ $("wheelCanvas").style.transform="rotate("+rot+"deg)";spinSfx();
+ setTimeout(function(){
+  spinning=false;$("spinBtn").disabled=false;$("spinTrigger").disabled=false;$("spinTrigger").classList.remove("opacity-70");
+  var a=(270-(rot%360)+360)%360,i=Math.floor(a/(360/prizes.length))%prizes.length;
+  $("wonTitle").innerText=prizes[i][0];$("voucherModal").classList.remove("hidden");$("voucherModal").classList.add("flex");fanfare();fireConfetti();
+ },4600);
+}
+function closeVoucher(){$("voucherModal").classList.add("hidden");$("voucherModal").classList.remove("flex")}
+
+/* Confetti */
+function fireConfetti(){
+ if(typeof confetti!=="function")return;
+ var colors=["#1e40af","#3b82f6","#10b981","#34d399","#f59e0b"];
+ confetti({particleCount:70,spread:75,origin:{y:.65},colors:colors});
+ setTimeout(function(){confetti({particleCount:45,angle:60,spread:55,origin:{x:0},colors:colors});confetti({particleCount:45,angle:120,spread:55,origin:{x:1},colors:colors})},220);
+}
+
+/* Photos */
+function showPhoto(src){
+ var i=$("memoryPhoto");
+ if(!src){i.classList.add("hidden");$("photoPlaceholder").classList.remove("hidden");return}
+ i.onload=function(){i.classList.remove("hidden");$("photoPlaceholder").classList.add("hidden")};
+ i.onerror=function(){i.classList.add("hidden");$("photoPlaceholder").classList.remove("hidden")};
+ i.src=src;
+}
+function applyPhotoUrl(u){showPhoto((u||"").trim())}
+function handleUpload(ev){
+ var f=ev.target.files[0];if(!f)return;var rd=new FileReader();
+ rd.onload=function(e){showPhoto(e.target.result);$("photoUrlInput").value="";toast("Đã tải ảnh từ máy!")};
+ rd.readAsDataURL(f);
+}
+function focusPhotoUrl(){if(!editMode)toggleEditMode();$("photoUrlInput").focus();$("photoUrlInput").scrollIntoView({behavior:"smooth",block:"center"})}
+
+/* YouTube */
+function ytId(u){var m=(u||"").match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i);return m?m[1]:null}
+function ytPreset(id,title){$("ytUrl").value="https://www.youtube.com/watch?v="+id;$("ytTitle").innerText=title;openYt();toast("🎶 Đang phát: "+title)}
+function openYt(){
+ var id=ytId($("ytUrl").value.trim());
+ if(!id){toast("Link YouTube chưa hợp lệ, hãy dán link đầy đủ nhé!");return}
+ if(musicOn)toggleMusic();
+ $("ytIframe").src="https://www.youtube.com/embed/"+id+"?autoplay=1&loop=1&playlist="+id;
+ $("ytWidget").classList.remove("hidden");$("musicText").innerText="Đang phát YT";
+}
+function closeYt(){$("ytIframe").src="";$("ytWidget").classList.add("hidden");$("musicText").innerText="Bật nhạc"}
+function toggleYtCollapse(){ytCollapsed=!ytCollapsed;$("ytBox").classList.toggle("hidden",ytCollapsed);setIcon("ytCollapseIcon",ytCollapsed?"chevron-up":"chevron-down")}
+
+/* Audio (Tone.js) */
+var syn=null;
+async function setupAudio(){
+ if(typeof Tone==="undefined")return false;
+ await Tone.start();
+ if(!syn){
+  var rv=new Tone.Reverb({decay:3,wet:.45}).toDestination();
+  syn={
+   lead:new Tone.PolySynth(Tone.Synth,{oscillator:{type:"sine"},envelope:{attack:.05,decay:.4,sustain:.5,release:1.5},volume:-18}).connect(rv),
+   pad:new Tone.PolySynth(Tone.Synth,{oscillator:{type:"triangle"},envelope:{attack:.5,decay:.6,sustain:.8,release:1.8},volume:-24}).connect(rv),
+   bass:new Tone.MonoSynth({oscillator:{type:"sine"},envelope:{attack:.08,decay:.4,sustain:.6,release:1},volume:-22}).toDestination(),
+   drum:new Tone.MembraneSynth({volume:-32}).toDestination()};
+ }
+ return true;
+}
+async function chime(n){try{if(await setupAudio())syn.lead.triggerAttackRelease(n,.2)}catch(e){}}
+async function fanfare(){try{if(!await setupAudio())return;var t=Tone.now();
+ syn.drum.triggerAttackRelease("C2","8n",t);syn.lead.triggerAttackRelease(["C4","G4"],"8n",t);
+ syn.lead.triggerAttackRelease(["E4","C5"],"8n",t+.14);syn.lead.triggerAttackRelease(["G4","E5"],"8n",t+.28);
+ syn.lead.triggerAttackRelease(["C4","E4","G4","C5","G5"],"2n",t+.44)}catch(e){}}
+async function spinSfx(){try{if(!await setupAudio())return;var t=Tone.now();
+ ["C4","D4","E4","G4","A4","C5","D5","E5","G5","C6"].forEach(function(n,i){syn.pad.triggerAttackRelease(n,"16n",t+i*.08)})}catch(e){}}
+var loop=null,steps=[["C3,E3,G3,B3","E5","C2"],[0,"D5",0],[0,"C5",0],["B2,D3,G3","B4","B1"],[0,"D5",0],["A2,C3,E3,G3","C5","A1"],[0,"A4",0],["F2,A2,C3,E3","A4","F1"],["G2,B2,D3,F3","B4","G1"],["C3,E3,G3,C4","C5","C2"]];
+async function toggleMusic(){
+ var yt=!$("ytWidget").classList.contains("hidden");
+ if(yt){closeYt();toast("Đã tắt nhạc YouTube");return}
+ if(!musicOn){
+  if(!await setupAudio()){toast("Không tải được nhạc nền");return}
+  musicOn=true;setIcon("musicIcon","volume-2");$("musicText").innerText="Nhạc tình yêu";var s=0;
+  var go=function(){if(!musicOn)return;var c=steps[s];
+   if(c[0]){syn.drum.triggerAttackRelease("C2","8n");syn.pad.triggerAttackRelease(c[0].split(","),"1n")}
+   if(c[2])syn.bass.triggerAttackRelease(c[2],"2n");
+   syn.lead.triggerAttackRelease(c[1],"2n");s=(s+1)%steps.length};
+  go();loop=setInterval(go,550);toast("💖 Đã bật giai điệu piano lãng mạn!");
+ }else{musicOn=false;clearInterval(loop);setIcon("musicIcon","music");$("musicText").innerText="Bật nhạc";toast("Đã tắt nhạc nền")}
+}
+
+/* Toast */
+var tt;
+function toast(m){var t=$("toast");$("toastMsg").innerText=m;t.classList.remove("translate-y-24","opacity-0");clearTimeout(tt);tt=setTimeout(function(){t.classList.add("translate-y-24","opacity-0")},3000)}
+
+/* Init */
+buildPresets();$("wish").innerText=P.romantic.w[0];drawWheel();updateNames();loadFromHash();if(editMode)toggleEditMode();icons();
+</script>
+</body>
+</html>
